@@ -275,8 +275,7 @@
   </div>
 
   <script>
-    // ضع رابط الـ Cloudflare Worker بتاعك هنا:
-    const WORKER_URL = "PUT_YOUR_WORKER_URL_HERE";
+    const WORKER_URL = "https://alex-tutor.abdelrhman650999999.workers.dev";
 
     // منهج الكورس الكامل (متقسم مستويات، وكل درس فيه شرائح محاضرة متزامنة)
     const COURSE = [
@@ -397,7 +396,6 @@
       document.getElementById("xpBadge").textContent = "⭐ " + xp + " XP";
     }
 
-    // اختيار أفضل صوت بشري متاح على الجهاز
     function getBestVoice(langPrefix) {
       const voices = window.speechSynthesis.getVoices() || [];
       return voices.find(v => v.lang.startsWith(langPrefix) && /Natural|Google|Microsoft|Andrew|Aria|Online/i.test(v.name))
@@ -420,7 +418,6 @@
       } catch { if (onEnd) onEnd(); }
     }
 
-    // === 1) اختبار تحديد المستوى ===
     let pScore = 0, pDone = 0;
     function openPlacement() {
       pScore = 0; pDone = 0;
@@ -449,7 +446,6 @@
       }
     }
 
-    // === 2) الشاشة الرئيسية والمنهج ===
     function showHome() {
       stopLecture();
       document.getElementById("placementView").style.display = "none";
@@ -482,7 +478,6 @@
       }).join("");
     }
 
-    // === 3) فتح الدرس ===
     function openLesson(id) {
       curLesson = COURSE.find(c => c.id === id);
       if (!curLesson) return;
@@ -493,20 +488,16 @@
       document.getElementById("lMeta").textContent = "المستوى " + curLesson.lvl;
       document.getElementById("lTitle").textContent = curLesson.titleAr;
 
-      // تجهيز شرائح المحاضرة
       document.getElementById("capAr").textContent = 'اضغط "▶ ابدأ المحاضرة" عشان مستر أليكس يشرحلك بالصوت والكلام يظهر قدامك!';
       document.getElementById("capEn").textContent = "";
       document.getElementById("slideDots").innerHTML = curLesson.slides.map((_, i) => `<div class="dot" id="dot_${i}"></div>`).join("");
 
-      // الشادونج
       document.getElementById("shadowTarget").textContent = curLesson.shadow;
       document.getElementById("shadowOut").innerHTML = "";
       document.getElementById("shadowScore").innerHTML = "";
 
-      // الشات
       document.getElementById("chatBox").innerHTML = `<div class="msg ai">${curLesson.firstAI}</div>`;
 
-      // الاختبار
       qScore = 0; qDone = 0;
       document.getElementById("quizRes").innerHTML = "";
       document.getElementById("quizBox").innerHTML = curLesson.quiz.map((item, qi) => `
@@ -527,7 +518,6 @@
       if (btn) btn.classList.add("active");
     }
 
-    // === تشغيل المحاضرة المتزامنة (الكلام يظهر وهو بيشرح) ===
     function startLecture() {
       stopLecture();
       isLectPlaying = true;
@@ -545,7 +535,6 @@
       document.getElementById("capAr").textContent = s.ar;
       document.getElementById("capEn").textContent = s.en;
 
-      // لو في ملف MP3 بشري متسجل من Colab شغّله، وإلا استخدم صوت المتصفح الذكي
       const mp3Url = `audio/${curLesson.id}_s${idx + 1}.mp3`;
       const aud = new Audio(mp3Url);
       aud.oncanplaythrough = () => {
@@ -568,7 +557,6 @@
       document.getElementById("lectAvatar")?.classList.remove("speaking");
     }
 
-    // === الشادونج ===
     function startShadowMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { alert("افتح التطبيق على Chrome لتفعيل المايك."); return; }
@@ -592,7 +580,6 @@
       rec.start();
     }
 
-    // === الشات مع المحاضر الذكي ===
     function startChatMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return;
@@ -605,7 +592,6 @@
       const inp = document.getElementById("chatInp");
       const txt = inp.value.trim();
       if (!txt) return;
-      if (WORKER_URL.includes("PUT_YOUR_WORKER")) { alert("حط رابط Cloudflare Worker بتاعك في أول سطر جوه الكود."); return; }
       inp.value = "";
       const box = document.getElementById("chatBox");
       box.insertAdjacentHTML("beforeend", `<div class="msg user">${txt}</div>`);
@@ -629,7 +615,6 @@
       }
     }
 
-    // === الاختبار وحفظ التقدم ===
     function checkQuiz(btn, qi, oi) {
       const p = btn.parentElement;
       if (p.dataset.done) return;
@@ -646,7 +631,6 @@
       }
     }
 
-    // تشغيل أول مرة
     if (!userLevel) openPlacement();
     else showHome();
   </script>
