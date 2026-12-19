@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أكاديمية مستر أليكس | كورس الإنجليزي التفاعلي</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0d1424;
+      --surface-2: #162036;
+      --border: rgba(148, 163, 184, 0.16);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--txt);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 15px; background: rgba(13,20,36,0.94);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; }
+    .brand span { color: var(--accent); }
+    .pill {
+      background: rgba(251,191,36,0.14); color: var(--gold); border: 1px solid rgba(251,191,36,0.35);
+      padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 900;
+    }
+    .nav-btn {
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 15px; }
+
+    /* كارت الترحيب والتقدم */
+    .hero {
+      background: linear-gradient(145deg, #111d38, #0b1120);
+      border: 1px solid rgba(56,189,248,0.3); border-radius: 20px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 18px; }
+    .hero p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .prog-bar { height: 8px; background: #050811; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0%; transition: 0.4s; }
+
+    /* تبويبات المستويات */
+    .lvl-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .lvl-tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 12px; padding: 10px 4px; font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+    .lvl-tab.active { background: var(--accent); color: #050811; border-color: var(--accent); }
+
+    /* كروت الدروس */
+    .lesson-card {
+      background: linear-gradient(145deg, rgba(22,32,54,0.7), rgba(13,20,36,0.95));
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 13px;
+    }
+    .lesson-card.done { border-color: rgba(34,197,94,0.45); }
+    .lesson-card.locked { opacity: 0.55; }
+    .l-ico {
+      width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900;
+      background: rgba(56,189,248,0.15); color: var(--accent);
+    }
+    .lesson-card.done .l-ico { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .l-ar { font-size: 15px; font-weight: 900; }
+    .l-en { font-size: 12px; color: var(--muted); direction: ltr; text-align: right; }
+
+    /* خطوات الدرس */
+    .steps-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .step-tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 12px; padding: 9px 4px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    }
+    .step-tab.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #050811; border-color: transparent; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .muted { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* شاشة المحاضرة المتزامنة (الكلام بيظهر وهو بيشرح) */
+    .lecturer-stage {
+      background: linear-gradient(160deg, #0b1326, #060a14);
+      border: 1px solid rgba(56,189,248,0.35); border-radius: 18px;
+      padding: 18px; text-align: center; margin-bottom: 12px;
+    }
+    .avatar-ring {
+      width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center; font-size: 34px;
+      transition: 0.3s;
+    }
+    .avatar-ring.speaking { box-shadow: 0 0 0 10px rgba(56,189,248,0.22); transform: scale(1.05); }
+    .live-caption-box {
+      min-height: 110px; background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin: 12px 0; text-align: center;
+      display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    }
+    .cap-en { direction: ltr; font-size: 17px; font-weight: 900; color: #38bdf8; line-height: 1.5; }
+    .cap-ar { font-size: 14px; color: #e2e8f0; line-height: 1.6; }
+    .slide-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }
+    .dot.active { background: var(--accent); width: 22px; border-radius: 99px; }
+
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      font-size: 14px; font-weight: 900; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #0284c7, #6366f1); margin-top: 8px;
+    }
+    .btn-sec { background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #059669); }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+
+    /* الشادونج */
+    .mic-fab {
+      width: 68px; height: 68px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811; font-size: 28px; cursor: pointer; margin: 12px auto; display: block;
+    }
+    .mic-fab.rec { background: var(--red); color: #fff; }
+    .w-chip { display: inline-block; padding: 2px 6px; margin: 2px; border-radius: 6px; font-weight: 800; }
+    .w-ok { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .w-bad { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    /* الشات */
+    .chat-box {
+      height: 310px; overflow-y: auto; background: #050811;
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+    }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+    .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45); direction: ltr; text-align: left; }
+    .inp-row { display: flex; gap: 6px; }
+    .inp { flex: 1; background: #050811; color: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 14px; font-family: inherit; }
+
+    /* الاختبار وتحديد المستوى */
+    .opt-btn {
+      width: 100%; text-align: left; direction: ltr; background: #060a14; color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px;
+      font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 7px;
+    }
+    .opt-btn.ok { border-color: var(--green); background: rgba(34,197,94,0.18); }
+    .opt-btn.bad { border-color: var(--red); background: rgba(239,68,68,0.18); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">👨‍🏫 أكاديمية <span>مستر أليكس</span></div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="pill" id="lvlBadge">A2</span>
+      <span class="pill" id="xpBadge">⭐ 0 XP</span>
+      <button id="backBtn" class="nav-btn" style="display:none;" onclick="showHome()">⬅ المنهج</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- 1) شاشة اختبار تحديد المستوى -->
+    <div id="placementView" style="display:none;">
+      <div class="card">
+        <h3>🎯 اختبار تحديد المستوى السريع (4 أسئلة)</h3>
+        <p class="muted">عشان مستر أليكس يبدأ معاك من المنهج المناسب لمستواك بالظبط:</p>
+        <div id="placeBox"></div>
+      </div>
+    </div>
+
+    <!-- 2) الشاشة الرئيسية والمنهج -->
+    <div id="homeView" style="display:none;">
+      <div class="hero">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>خريطة الكورس الكامل</h2>
+          <button class="nav-btn" onclick="openPlacement()">🎯 إعادة تحديد المستوى</button>
+        </div>
+        <p id="heroSub">مستواك الحالي محفوظ تلقائياً. خلّص كل درس عشان تفتح اللي بعده.</p>
+        <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+
+      <div class="lvl-tabs">
+        <button class="lvl-tab" data-lvl="A1" onclick="selectLevelTab('A1')">A1 مبتدئ</button>
+        <button class="lvl-tab" data-lvl="A2" onclick="selectLevelTab('A2')">A2 أساسي</button>
+        <button class="lvl-tab" data-lvl="B1" onclick="selectLevelTab('B1')">B1 متوسط</button>
+        <button class="lvl-tab" data-lvl="B2" onclick="selectLevelTab('B2')">B2 محترف</button>
+      </div>
+
+      <div id="lessonsList"></div>
+    </div>
+
+    <!-- 3) شاشة الدرس التفاعلي -->
+    <div id="lessonView" style="display:none;">
+      <div style="margin-bottom:10px;">
+        <div id="lMeta" style="font-size:12px;color:var(--accent);font-weight:900;"></div>
+        <div id="lTitle" style="font-size:18px;font-weight:900;"></div>
+      </div>
+
+      <div class="steps-bar">
+        <button class="step-tab active" onclick="goStep(1, this)">1. المحاضرة</button>
+        <button class="step-tab" onclick="goStep(2, this)">2. شادونج</button>
+        <button class="step-tab" onclick="goStep(3, this)">3. اسأل المستر</button>
+        <button class="step-tab" onclick="goStep(4, this)">4. الاختبار</button>
+      </div>
+
+      <!-- الخطوة 1: المحاضرة المتزامنة -->
+      <div id="step1" class="panel active">
+        <div class="lecturer-stage">
+          <div class="avatar-ring" id="lectAvatar">👨‍🏫</div>
+          <div style="font-weight:900;font-size:14px;">مستر أليكس بيشرحلك الآن</div>
+          <div class="live-caption-box">
+            <div class="cap-ar" id="capAr">اضغط "▶ ابدأ المحاضرة" عشان مستر أليكس يبدأ يشرحلك والكلام يظهر قدامك!</div>
+            <div class="cap-en" id="capEn"></div>
+          </div>
+          <div class="slide-dots" id="slideDots"></div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn" id="playLectBtn" onclick="startLecture()">▶ ابدأ المحاضرة</button>
+            <button class="btn btn-sec" onclick="stopLecture()">⏹ إيقاف</button>
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="stopLecture(); goStep(2, document.querySelectorAll('.step-tab')[1])">فهمت المحاضرة — ادخل الشادونج ⬅</button>
+      </div>
+
+      <!-- الخطوة 2: الشادونج -->
+      <div id="step2" class="panel">
+        <div class="card" style="text-align:center;">
+          <h3>🗣️ معمل الشادونج (النطق الأمريكي)</h3>
+          <p class="muted">اسمع الجملة، وبعدين اضغط المايك وكررها:</p>
+          <div id="shadowTarget" style="direction:ltr;font-size:16px;font-weight:900;background:#060a14;padding:12px;border-radius:12px;margin:10px 0;"></div>
+          <button class="btn btn-sec" onclick="speakSmart(curLesson.shadow, 'en-US', 0.9)">🔊 اسمع الجملة</button>
+          <button class="mic-fab" id="shadowMic" onclick="startShadowMic()">🎙️</button>
+          <div id="shadowOut" style="direction:ltr;min-height:26px;"></div>
+          <div id="shadowScore" style="margin-top:8px;font-weight:900;"></div>
+          <button class="btn btn-green" onclick="goStep(3, document.querySelectorAll('.step-tab')[2])">تدرّب مع مستر أليكس AI ⬅</button>
+        </div>
+      </div>
+
+      <!-- الخطوة 3: النقاش مع المحاضر الذكي -->
+      <div id="step3" class="panel">
+        <div class="card">
+          <h3>🤖 محادثة وتدريب حي مع مستر أليكس</h3>
+          <div class="chat-box" id="chatBox"></div>
+          <div class="inp-row">
+            <button class="nav-btn" style="font-size:18px;" onclick="startChatMic()">🎙️</button>
+            <input id="chatInp" class="inp" placeholder="اكتب أو اتكلم بالإنجليزي أو اسأل بالعربي..." onkeydown="if(event.key==='Enter') sendAI()" />
+            <button class="nav-btn" style="background:var(--accent);color:#050811;" onclick="sendAI()">➤</button>
+          </div>
+          <button class="btn btn-green" style="margin-top:10px;" onclick="goStep(4, document.querySelectorAll('.step-tab')[3])">جاهز لاختبار إتقان الدرس ⬅</button>
+        </div>
+      </div>
+
+      <!-- الخطوة 4: الاختبار -->
+      <div id="step4" class="panel">
+        <div class="card">
+          <h3>🏆 اختبار إتقان الدرس (لفتح الدرس التالي)</h3>
+          <div id="quizBox"></div>
+          <div id="quizRes" style="margin-top:12px;text-align:center;font-weight:900;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ضع رابط الـ Cloudflare Worker بتاعك هنا:
+    const WORKER_URL = "PUT_YOUR_WORKER_URL_HERE";
+
+    // منهج الكورس الكامل (متقسم مستويات، وكل درس فيه شرائح محاضرة متزامنة)
+    const COURSE = [
+      // === A1 ===
+      {
+        id: "a1_1", lvl: "A1", titleAr: "الدرس 1: التحية والتعريف بالنفس", titleEn: "Greetings & Introductions",
+        slides: [
+          { ar: "أهلاً يا بطل! النهاردة أول درس لينا، وهنتعلم إزاي تعرّف نفسك زي الأمريكان بثقة ومن غير توتر.", en: "Welcome to Lesson 1!" },
+          { ar: "أول تركة أمريكية: بلاش تقول I am وتقف، اختصرها بسرعة لـ I'm عشان تطلع طبيعية.", en: "Hi! I'm Ahmed, and I'm from Egypt." },
+          { ar: "ولما تسأل حد عن أخباره بطريقة شيك وطبيعية، قول:", en: "Nice to meet you! How's it going?" }
+        ],
+        shadow: "Hi, I'm Ahmed and I'm really happy to meet you.",
+        firstAI: "أهلاً يا نجم! يلا نطبق الدرس الأول. عرّفني بنفسك بالإنجليزي في جملتين! 😄",
+        quiz: [
+          { q: "Best natural way to say 'أخبارك إيه؟' in American English:", opts: ["How's it going?", "What is your going?", "How you be?"], ans: 0 },
+          { q: "Short natural form of 'I am':", opts: ["I'm", "Im'a", "Am'I"], ans: 0 }
+        ]
+      },
+      {
+        id: "a1_2", lvl: "A1", titleAr: "الدرس 2: روتينك اليومي البسيط", titleEn: "Your Daily Routine",
+        slides: [
+          { ar: "في الدرس ده هنتعلم نحكي يومنا العادي باستخدام المضارع البسيط.", en: "Let's talk about your daily routine." },
+          { ar: "أهم فعلين في الصبح هما wake up (أصحى) و drink coffee (أشرب قهوة).", en: "I usually wake up at eight and drink my coffee." },
+          { ar: "وعشان تتكلم عن المذاكرة كل يوم، قول:", en: "I practice English for one hour every day." }
+        ],
+        shadow: "I usually wake up early and practice English every day.",
+        firstAI: "عاش إنك وصلت للدرس التاني! قولي بالإنجليزي: بتصحى الساعة كام وبتعمل إيه الصبح؟",
+        quiz: [
+          { q: "Which sentence is correct?", opts: ["I usually wake up at 8.", "I am usually waking at 8.", "I wakes up at 8."], ans: 0 }
+        ]
+      },
+      // === A2 ===
+      {
+        id: "a2_1", lvl: "A2", titleAr: "الدرس 1: الطلب في الكافيه والمطعم", titleEn: "Ordering Like a Native",
+        slides: [
+          { ar: "لو رحت كافيه في أمريكا، أوعى تقول Give me coffee لأنها بتبان ناشفة أوي!", en: "Never say 'Give me coffee'!" },
+          { ar: "البديل الأمريكي السحري والمهذب هو Can I get a... وبتتنطق بسرعة Can-I-gedda.", en: "Can I get a medium coffee with one spoon of sugar, please?" },
+          { ar: "ولو عايز تاخدها معاك بره (تيك أواي)، بتقول:", en: "Could I have that to go, please?" }
+        ],
+        shadow: "Can I get a medium coffee to go, please?",
+        firstAI: "أهلاً بيك في الكافيه بتاعي! ☕ أنا الباريستا دلوقتي—اطلب مني مشروبك المفضل بالإنجليزي!",
+        quiz: [
+          { q: "What does 'to go' mean in the US?", opts: ["Takeaway", "Eat inside", "Pay later"], ans: 0 }
+        ]
+      },
+      {
+        id: "a2_2", lvl: "A2", titleAr: "الدرس 2: الكلام عن الماضي والمستقبل", titleEn: "Past & Future Plans",
+        slides: [
+          { ar: "عشان تحكي عملت إيه إمبارح، افتكر إن الماضي من go هو went مش goed!", en: "Yesterday, I went to a café with my friend." },
+          { ar: "ولما تتكلم عن خطتك لبكرة، الأمريكان بيختصروا going to لـ gonna.", en: "Tomorrow, I'm gonna practice speaking for an hour." }
+        ],
+        shadow: "Yesterday I went out, and tomorrow I'm gonna study English.",
+        firstAI: "يلا يا بطل! احكيلي بالإنجليزي عملت إيه إمبارح، وناوي تعمل إيه بكرة؟",
+        quiz: [
+          { q: "'Gonna' is short for:", opts: ["Going to", "Got to", "Gone to"], ans: 0 }
+        ]
+      },
+      // === B1 ===
+      {
+        id: "b1_1", lvl: "B1", titleAr: "الدرس 1: مقابلة العمل (HR Interview)", titleEn: "Acing Your Job Interview",
+        slides: [
+          { ar: "أهم سؤال في أي إنترفيو هو Tell me about yourself. السر إنك تركز على مهاراتك وشغفك.", en: "Tell me a little bit about yourself." },
+          { ar: "جملة قوية جداً بتخطف أي HR Manager:", en: "I'm a fast learner who stays calm under pressure." },
+          { ar: "ودايماً اختم إجابتك بربط مهاراتك بالشركة:", en: "I'm excited to bring my communication skills to your team." }
+        ],
+        shadow: "I'm a fast learner who stays calm under pressure.",
+        firstAI: "أهلاً بيك في الإنترفيو! 👔 أنا مدير الـ HR دلوقتي: Tell me about yourself and your biggest strength?",
+        quiz: [
+          { q: "What does 'stay calm under pressure' mean?", opts: ["Keep your cool in tough situations", "Quit the job", "Get nervous"], ans: 0 }
+        ]
+      },
+      {
+        id: "b1_2", lvl: "B1", titleAr: "الدرس 2: التعامل مع عميل غاضب", titleEn: "Handling Upset Customers",
+        slides: [
+          { ar: "في شغل الكول سنتر الأمريكي، القاعدة الذهبية: تعاطف + اعتذار + حل فوري.", en: "Empathize, apologize, and solve." },
+          { ar: "أقوى جملة تهدّي بيها أي عميل متعصب:", en: "I completely understand your frustration, and I'm here to fix this right away." }
+        ],
+        shadow: "I completely understand your frustration and I will fix this right away.",
+        firstAI: "أنا عميل متعصب جداً دلوقتي! 😡 My order is 3 days late and nobody is helping me! رد عليا باحترافية!",
+        quiz: [
+          { q: "What should you do FIRST with an angry customer?", opts: ["Empathize & apologize", "Argue back", "Hang up"], ans: 0 }
+        ]
+      },
+      // === B2 ===
+      {
+        id: "b2_1", lvl: "B2", titleAr: "الدرس 1: الاختلاف الدبلوماسي والتفاوض", titleEn: "Diplomatic Disagreement & Negotiation",
+        slides: [
+          { ar: "في مستوى B2، لما تعترض على فكرة في اجتماع شغل، أوعى تقول You're wrong.", en: "Never say 'You are wrong' in a business meeting." },
+          { ar: "استخدم الصياغة الاحترافية دي:", en: "I see where you're coming from, however I'd suggest another approach." },
+          { ar: "ولما تتفاوض على راتب أعلى، اسأل بذكاء:", en: "Based on the value I bring, is there any flexibility in the offer?" }
+        ],
+        shadow: "I see where you're coming from, however I'd suggest another approach.",
+        firstAI: "أهلاً يا محترف! 💼 أنا عرضت عليك راتب أقل من توقعاتك—تفاوض معايا بالإنجليزي بأسلوب دبلوماسي!",
+        quiz: [
+          { q: "Most diplomatic way to disagree:", opts: ["I see where you're coming from, however...", "No, that's wrong.", "Bad idea."], ans: 0 }
+        ]
+      }
+    ];
+
+    const PLACEMENT_QS = [
+      { q: "1. Choose the correct sentence:", opts: ["I am from Egypt.", "I from Egypt.", "Me is Egypt."], ans: 0 },
+      { q: "2. Yesterday, I ___ to the café.", opts: ["goed", "went", "going"], ans: 1 },
+      { q: "3. 'I completely understand your frustration' is used to:", opts: ["Show empathy", "Say goodbye", "Order food"], ans: 0 },
+      { q: "4. 'I see where you're coming from, however...' is used to:", opts: ["Ask for directions", "Disagree politely", "Introduce yourself"], ans: 1 }
+    ];
+
+    let userLevel = localStorage.getItem("alex_c_lvl") || "";
+    let activeTabLvl = userLevel || "A2";
+    let doneIds = JSON.parse(localStorage.getItem("alex_c_done") || "[]");
+    let xp = parseInt(localStorage.getItem("alex_c_xp") || "0", 10);
+    let curLesson = null, chatHist = [], lectTimer = null, isLectPlaying = false, qScore = 0, qDone = 0;
+
+    function saveState() {
+      localStorage.setItem("alex_c_lvl", userLevel);
+      localStorage.setItem("alex_c_done", JSON.stringify(doneIds));
+      localStorage.setItem("alex_c_xp", String(xp));
+      document.getElementById("lvlBadge").textContent = userLevel || "A2";
+      document.getElementById("xpBadge").textContent = "⭐ " + xp + " XP";
+    }
+
+    // اختيار أفضل صوت بشري متاح على الجهاز
+    function getBestVoice(langPrefix) {
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => v.lang.startsWith(langPrefix) && /Natural|Google|Microsoft|Andrew|Aria|Online/i.test(v.name))
+          || voices.find(v => v.lang.startsWith(langPrefix))
+          || null;
+    }
+
+    function speakSmart(text, lang, rate, onEnd) {
+      try {
+        if (!("speechSynthesis" in window)) { if (onEnd) onEnd(); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang || "en-US";
+        u.rate = rate || 0.92;
+        const v = getBestVoice(u.lang.slice(0, 2));
+        if (v) u.voice = v;
+        u.onend = () => { if (onEnd) onEnd(); };
+        u.onerror = () => { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+      } catch { if (onEnd) onEnd(); }
+    }
+
+    // === 1) اختبار تحديد المستوى ===
+    let pScore = 0, pDone = 0;
+    function openPlacement() {
+      pScore = 0; pDone = 0;
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("lessonView").style.display = "none";
+      document.getElementById("placementView").style.display = "block";
+      document.getElementById("placeBox").innerHTML = PLACEMENT_QS.map((item, qi) => `
+        <div style="margin-bottom:14px;">
+          <div style="direction:ltr;text-align:left;font-weight:800;font-size:14px;">${item.q}</div>
+          ${item.opts.map((o, oi) => `<button class="opt-btn" onclick="ansPlace(this, ${qi}, ${oi})">${o}</button>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    function ansPlace(btn, qi, oi) {
+      const p = btn.parentElement;
+      if (p.dataset.done) return;
+      p.dataset.done = "1"; pDone++;
+      if (oi === PLACEMENT_QS[qi].ans) { btn.classList.add("ok"); pScore++; }
+      else btn.classList.add("bad");
+      if (pDone === PLACEMENT_QS.length) {
+        userLevel = pScore <= 1 ? "A1" : (pScore === 2 ? "A2" : (pScore === 3 ? "B1" : "B2"));
+        activeTabLvl = userLevel;
+        saveState();
+        setTimeout(() => { alert("🎯 تم تحديد مستواك: " + userLevel + "! هنفتحلك المنهج المناسب ليك دلوقتي."); showHome(); }, 350);
+      }
+    }
+
+    // === 2) الشاشة الرئيسية والمنهج ===
+    function showHome() {
+      stopLecture();
+      document.getElementById("placementView").style.display = "none";
+      document.getElementById("lessonView").style.display = "none";
+      document.getElementById("homeView").style.display = "block";
+      document.getElementById("backBtn").style.display = "none";
+      saveState();
+      selectLevelTab(activeTabLvl);
+    }
+
+    function selectLevelTab(lvl) {
+      activeTabLvl = lvl;
+      document.querySelectorAll(".lvl-tab").forEach(b => b.classList.toggle("active", b.dataset.lvl === lvl));
+      const list = COURSE.filter(c => c.lvl === lvl);
+      const pct = Math.round((doneIds.length / COURSE.length) * 100);
+      document.getElementById("progFill").style.width = pct + "%";
+
+      document.getElementById("lessonsList").innerHTML = list.map((l, idx) => {
+        const isDone = doneIds.includes(l.id);
+        const isUnlocked = idx === 0 || doneIds.includes(list[idx - 1].id);
+        return `
+          <div class="lesson-card ${isDone ? "done" : ""} ${isUnlocked ? "" : "locked"}" onclick="${isUnlocked ? `openLesson('${l.id}')` : `alert('خلّص الدرس اللي قبله الأول عشان تفتح الدرس ده!')`}">
+            <div class="l-ico">${isDone ? "✓" : (isUnlocked ? (idx + 1) : "🔒")}</div>
+            <div>
+              <div class="l-ar">${l.titleAr}</div>
+              <div class="l-en">${l.titleEn}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // === 3) فتح الدرس ===
+    function openLesson(id) {
+      curLesson = COURSE.find(c => c.id === id);
+      if (!curLesson) return;
+      chatHist = [];
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("lessonView").style.display = "block";
+      document.getElementById("backBtn").style.display = "inline-block";
+      document.getElementById("lMeta").textContent = "المستوى " + curLesson.lvl;
+      document.getElementById("lTitle").textContent = curLesson.titleAr;
+
+      // تجهيز شرائح المحاضرة
+      document.getElementById("capAr").textContent = 'اضغط "▶ ابدأ المحاضرة" عشان مستر أليكس يشرحلك بالصوت والكلام يظهر قدامك!';
+      document.getElementById("capEn").textContent = "";
+      document.getElementById("slideDots").innerHTML = curLesson.slides.map((_, i) => `<div class="dot" id="dot_${i}"></div>`).join("");
+
+      // الشادونج
+      document.getElementById("shadowTarget").textContent = curLesson.shadow;
+      document.getElementById("shadowOut").innerHTML = "";
+      document.getElementById("shadowScore").innerHTML = "";
+
+      // الشات
+      document.getElementById("chatBox").innerHTML = `<div class="msg ai">${curLesson.firstAI}</div>`;
+
+      // الاختبار
+      qScore = 0; qDone = 0;
+      document.getElementById("quizRes").innerHTML = "";
+      document.getElementById("quizBox").innerHTML = curLesson.quiz.map((item, qi) => `
+        <div style="margin-bottom:14px;">
+          <div style="direction:ltr;text-align:left;font-weight:800;font-size:14px;">${qi + 1}. ${item.q}</div>
+          ${item.opts.map((o, oi) => `<button class="opt-btn" onclick="checkQuiz(this, ${qi}, ${oi})">${o}</button>`).join("")}
+        </div>
+      `).join("");
+
+      goStep(1, document.querySelectorAll(".step-tab")[0]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goStep(n, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".step-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("step" + n).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    // === تشغيل المحاضرة المتزامنة (الكلام يظهر وهو بيشرح) ===
+    function startLecture() {
+      stopLecture();
+      isLectPlaying = true;
+      document.getElementById("lectAvatar").classList.add("speaking");
+      playSlide(0);
+    }
+
+    function playSlide(idx) {
+      if (!isLectPlaying || !curLesson || idx >= curLesson.slides.length) {
+        stopLecture();
+        return;
+      }
+      const s = curLesson.slides[idx];
+      document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+      document.getElementById("capAr").textContent = s.ar;
+      document.getElementById("capEn").textContent = s.en;
+
+      // لو في ملف MP3 بشري متسجل من Colab شغّله، وإلا استخدم صوت المتصفح الذكي
+      const mp3Url = `audio/${curLesson.id}_s${idx + 1}.mp3`;
+      const aud = new Audio(mp3Url);
+      aud.oncanplaythrough = () => {
+        if (!isLectPlaying) return;
+        aud.play();
+        aud.onended = () => { if (isLectPlaying) lectTimer = setTimeout(() => playSlide(idx + 1), 600); };
+      };
+      aud.onerror = () => {
+        if (!isLectPlaying) return;
+        speakSmart(s.en, "en-US", 0.9, () => {
+          if (isLectPlaying) lectTimer = setTimeout(() => playSlide(idx + 1), 900);
+        });
+      };
+    }
+
+    function stopLecture() {
+      isLectPlaying = false;
+      clearTimeout(lectTimer);
+      try { window.speechSynthesis.cancel(); } catch {}
+      document.getElementById("lectAvatar")?.classList.remove("speaking");
+    }
+
+    // === الشادونج ===
+    function startShadowMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("افتح التطبيق على Chrome لتفعيل المايك."); return; }
+      const rec = new SR(); rec.lang = "en-US";
+      const btn = document.getElementById("shadowMic");
+      btn.classList.add("rec");
+      rec.onresult = (e) => {
+        const heard = e.results[0][0].transcript.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/);
+        const words = curLesson.shadow.split(/\s+/);
+        let hits = 0;
+        document.getElementById("shadowOut").innerHTML = words.map(w => {
+          const ok = heard.includes(w.toLowerCase().replace(/[^a-z]/g, ""));
+          if (ok) hits++;
+          return `<span class="w-chip ${ok ? "w-ok" : "w-bad"}">${w}</span>`;
+        }).join(" ");
+        const pct = Math.round((hits / words.length) * 100);
+        document.getElementById("shadowScore").innerHTML = `<span style="color:${pct >= 75 ? '#4ade80' : '#fbbf24'};">دقة النطق: ${pct}%</span>`;
+        if (pct >= 75) { xp += 10; saveState(); }
+      };
+      rec.onend = () => btn.classList.remove("rec");
+      rec.start();
+    }
+
+    // === الشات مع المحاضر الذكي ===
+    function startChatMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      const rec = new SR(); rec.lang = "en-US";
+      rec.onresult = (e) => { document.getElementById("chatInp").value = e.results[0][0].transcript; sendAI(); };
+      rec.start();
+    }
+
+    async function sendAI() {
+      const inp = document.getElementById("chatInp");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (WORKER_URL.includes("PUT_YOUR_WORKER")) { alert("حط رابط Cloudflare Worker بتاعك في أول سطر جوه الكود."); return; }
+      inp.value = "";
+      const box = document.getElementById("chatBox");
+      box.insertAdjacentHTML("beforeend", `<div class="msg user">${txt}</div>`);
+      box.scrollTop = box.scrollHeight;
+      chatHist.push({ role: "user", text: txt });
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "lecture", level: curLesson.lvl, message: txt, history: chatHist })
+        });
+        const data = await res.json();
+        const reply = data.reply || "عاش يا بطل! كمّل معايا.";
+        box.insertAdjacentHTML("beforeend", `<div class="msg ai">${reply}</div>`);
+        box.scrollTop = box.scrollHeight;
+        chatHist.push({ role: "model", text: reply });
+        if (data.speakText) speakSmart(data.speakText, "en-US", 0.92);
+      } catch {
+        box.insertAdjacentHTML("beforeend", `<div class="msg ai">حصلت مشكلة اتصال بسيطة، جرّب تاني!</div>`);
+      }
+    }
+
+    // === الاختبار وحفظ التقدم ===
+    function checkQuiz(btn, qi, oi) {
+      const p = btn.parentElement;
+      if (p.dataset.done) return;
+      p.dataset.done = "1"; qDone++;
+      if (oi === curLesson.quiz[qi].ans) { btn.classList.add("ok"); qScore++; }
+      else btn.classList.add("bad");
+      if (qDone === curLesson.quiz.length) {
+        if (qScore === curLesson.quiz.length) {
+          if (!doneIds.includes(curLesson.id)) { doneIds.push(curLesson.id); xp += 50; saveState(); }
+          document.getElementById("quizRes").innerHTML = '<div style="color:#4ade80;">🎉 بطل! تم حفظ تقدمك وفتح الدرس التالي (+50 XP)</div><button class="btn btn-green" onclick="showHome()">العودة للمنهج ⬅</button>';
+        } else {
+          document.getElementById("quizRes").innerHTML = `<div style="color:#fbbf24;">جبت ${qScore}/${curLesson.quiz.length} — راجع المحاضرة وجرّب تاني!</div>`;
+        }
+      }
+    }
+
+    // تشغيل أول مرة
+    if (!userLevel) openPlacement();
+    else showHome();
+  </script>
+</body>
+</html>
